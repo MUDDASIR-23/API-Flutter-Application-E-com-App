@@ -247,8 +247,7 @@ class _ProductScreenState extends State<ProductScreen> {
                   subtitle: const Text('Show discounted products'),
                   value: dealsOnly,
                   activeTrackColor: accent,
-                  onChanged: (value) =>
-                      setSheetState(() => dealsOnly = value),
+                  onChanged: (value) => setSheetState(() => dealsOnly = value),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -275,10 +274,7 @@ class _ProductScreenState extends State<ProductScreen> {
                         dealsOnly = false;
                         topRatedOnly = false;
                       }),
-                      child: const Text(
-                        'Reset',
-                        style: TextStyle(color: ink),
-                      ),
+                      child: const Text('Reset', style: TextStyle(color: ink)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -423,7 +419,23 @@ class _ProductScreenState extends State<ProductScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: accent))
+          ? const Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(color: accent),
+                  SizedBox(height: 14),
+                  Text(
+                    'Finding your good finds...',
+                    style: TextStyle(
+                      color: mutedInk,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            )
           : _errorMessage != null
           ? _ErrorState(message: _errorMessage!, onRetry: _loadProducts)
           : _buildSelectedPage(),
@@ -558,8 +570,7 @@ class _ProductScreenState extends State<ProductScreen> {
                         ? 'All finds'
                         : _prettyCategory(category),
                     selected: category == _selectedCategory,
-                    onTap: () =>
-                        setState(() => _selectedCategory = category),
+                    onTap: () => setState(() => _selectedCategory = category),
                   );
                 },
               ),
