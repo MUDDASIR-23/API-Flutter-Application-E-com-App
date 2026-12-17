@@ -381,6 +381,31 @@ void main() {
       expect(find.text('Meet in public'), findsOneWidget);
     });
 
+    testWidgets('onboarding Skip marks onboarding seen and opens Welcome', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = DemoRepository(prefs);
+      final settings = AppSettings(prefs);
+      await tester.pumpWidget(SathApp(repository: repo, settings: settings));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Find someone\nfor right now'), findsOneWidget);
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+
+      expect(settings.onboardingSeen, isTrue);
+      expect(find.text('Create account'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets('demo mode: welcome → demo sign in → tabs and create menu', (
       tester,
     ) async {

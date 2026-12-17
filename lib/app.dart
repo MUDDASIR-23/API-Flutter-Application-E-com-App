@@ -233,33 +233,43 @@ class _AuthGateState extends State<AuthGate> {
     final settings = AppScope.of(context).settings;
     final repository = _repository;
     if (repository == null) return const SplashScreen();
-    return StreamBuilder<String?>(
-      stream: _authStream,
-      builder: (context, authSnapshot) {
-        if (authSnapshot.connectionState == ConnectionState.waiting &&
-            !authSnapshot.hasData) {
-          return const SplashScreen();
-        }
-        final uid = authSnapshot.data;
-        if (uid == null) {
-          if (!settings.onboardingSeen) return const OnboardingScreen();
-          return const WelcomeScreen();
-        }
-        if (_profileUid != uid || _profileStream == null) {
-          _profileUid = uid;
-          _profileStream = repository.watchProfile(uid);
-        }
-        return StreamBuilder<SathUser?>(
-          stream: _profileStream,
-          builder: (context, profileSnapshot) {
-            if (profileSnapshot.connectionState == ConnectionState.waiting &&
-                !profileSnapshot.hasData) {
+    // AuthGate must rebuild when settings change (for example when onboarding
+    // is marked as seen), otherwise the onboarding "Skip" button would leave
+    // the user on a "Please wait…" state because AppScope itself does not
+    // notify its dependents for settings-only changes.
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) {
+        return StreamBuilder<String?>(
+          stream: _authStream,
+          builder: (context, authSnapshot) {
+            if (authSnapshot.connectionState == ConnectionState.waiting &&
+                !authSnapshot.hasData) {
               return const SplashScreen();
             }
-            final user = profileSnapshot.data;
-            if (user == null) return const ProfileSetupScreen();
-            if (user.suspended) return const SuspendedScreen();
-            return MainShell(user: user);
+            final uid = authSnapshot.data;
+            if (uid == null) {
+              if (!settings.onboardingSeen) return const OnboardingScreen();
+              return const WelcomeScreen();
+            }
+            if (_profileUid != uid || _profileStream == null) {
+              _profileUid = uid;
+              _profileStream = repository.watchProfile(uid);
+            }
+            return StreamBuilder<SathUser?>(
+              stream: _profileStream,
+              builder: (context, profileSnapshot) {
+                if (profileSnapshot.connectionState ==
+                        ConnectionState.waiting &&
+                    !profileSnapshot.hasData) {
+                  return const SplashScreen();
+                }
+                final user = profileSnapshot.data;
+                if (user == null) return const ProfileSetupScreen();
+                if (user.suspended) return const SuspendedScreen();
+                return MainShell(user: user);
+              },
+            );
           },
         );
       },
