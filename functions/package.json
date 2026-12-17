@@ -1,0 +1,18 @@
+{
+  "name": "sath-functions",
+  "description": "SATH Cloud Functions: FCM push mirroring and scheduled expiry/reminder jobs",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "serve": "firebase emulators:start --only functions",
+    "logs": "firebase functions:log",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "firebase-functions": "^6.3.0"
+  }
+}

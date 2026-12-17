@@ -1,0 +1,440 @@
+rules_version = '2';
+
+// SATH Firestore security rules.
+// Deploy with: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------- helpers
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdult(age) {
+      return age is int && age >= 18;
+    }
+
+    function isTimestamp(value) {
+      return value is timestamp;
+    }
+
+    function isString(value) {
+      return value is string;
+    }
+
+    function isNumber(value) {
+      return value is number;
+    }
+
+    function meetupDoc(meetupId) {
+      return get(/databases/$(database)/documents/meetups/$(meetupId)).data;
+    }
+
+    function chatDoc(chatId) {
+      return get(/databases/$(database)/documents/chats/$(chatId)).data;
+    }
+
+    function isMeetupParticipant(meetupId) {
+      return signedIn() && request.auth.uid in meetupDoc(meetupId).participantIds;
+    }
+
+    function isChatParticipant(chatId) {
+      return signedIn() && request.auth.uid in chatDoc(chatId).participantIds;
+    }
+
+    function ownLocationShareActive(meetupId) {
+      return exists(/databases/$(database)/documents/meetups/$(meetupId)/location_shares/$(request.auth.uid))
+        && get(/databases/$(database)/documents/meetups/$(meetupId)/location_shares/$(request.auth.uid)).data.enabled == true
+        && get(/databases/$(database)/documents/meetups/$(meetupId)/location_shares/$(request.auth.uid)).data.expiresAt > request.time;
+    }
+
+    // Blocking is enforced in both directions: rules can read any block list
+    // with exists() even though clients cannot read other members' lists.
+    function isBlockedPair(uidA, uidB) {
+      return exists(/databases/$(database)/documents/blocked_users/$(uidA)/blocked/$(uidB))
+        || exists(/databases/$(database)/documents/blocked_users/$(uidB)/blocked/$(uidA));
+    }
+
+    // Chats always have exactly two participants. Returns the other one.
+    function otherParticipant(participants) {
+      return participants[0] == request.auth.uid ? participants[1] : participants[0];
+    }
+
+    // --------------------------------------------------------------- users
+    // Public profiles: readable by any signed-in member, writable only by the
+    // owner. Moderation fields (suspended, createdAt, isDemo) are immutable
+    // from the client; admins change them with the Admin SDK.
+    match /users/{uid} {
+      allow get, list: if signedIn();
+
+      allow create: if isSelf(uid)
+        && request.resource.data.uid == uid
+        && isAdult(request.resource.data.age)
+        && request.resource.data.suspended == false
+        && request.resource.data.isDemo == false
+        && isString(request.resource.data.fullName)
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.fullName.size() <= 60
+        && isString(request.resource.data.bio)
+        && request.resource.data.bio.size() <= 300
+        && isString(request.resource.data.city)
+        && isString(request.resource.data.areaName)
+        && request.resource.data.activityIds is list
+        && request.resource.data.activityIds.size() <= 12
+        && request.resource.data.languages is list
+        && request.resource.data.languages.size() <= 12
+        && isTimestamp(request.resource.data.createdAt)
+        && isTimestamp(request.resource.data.updatedAt);
+
+      allow update: if isSelf(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.suspended == resource.data.suspended
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.isDemo == resource.data.isDemo
+        && isAdult(request.resource.data.age)
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.fullName.size() <= 60
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 300;
+
+      allow delete: if isSelf(uid);
+
+      // In-app notifications. Any signed-in member can drop a validated,
+      // unread notification into another member's inbox (request, message,
+      // meetup update); only the owner can read or mark them read.
+      match /notifications/{notificationId} {
+        allow read: if isSelf(uid);
+
+        allow create: if signedIn()
+          && request.resource.data.userId == uid
+          && request.resource.data.read == false
+          && isString(request.resource.data.title)
+          && request.resource.data.title.size() > 0
+          && request.resource.data.title.size() <= 120
+          && isString(request.resource.data.body)
+          && request.resource.data.body.size() <= 400
+          && request.resource.data.type in [
+            'request', 'accepted', 'declined', 'cancelled', 'message',
+            'reminder', 'availability', 'completed', 'system'
+          ]
+          && request.resource.data.data is map
+          && isTimestamp(request.resource.data.createdAt);
+
+        allow update: if isSelf(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          && request.resource.data.read is bool;
+
+        allow delete: if isSelf(uid);
+      }
+
+      // FCM registration tokens. Only the owner and Cloud Functions (Admin SDK)
+      // can touch them.
+      match /tokens/{tokenId} {
+        allow read, write: if isSelf(uid);
+      }
+    }
+
+    // -------------------------------------------------------- availability
+    // Temporary "Available Now" windows. Public to signed-in members, written
+    // only by the owner, and capped at 60 minutes.
+    match /availability/{uid} {
+      allow get, list: if signedIn();
+
+      allow create, update: if isSelf(uid)
+        && request.resource.data.uid == uid
+        && isString(request.resource.data.name)
+        && isString(request.resource.data.activityId)
+        && request.resource.data.durationMinutes in [15, 30, 60]
+        && request.resource.data.active is bool
+        && request.resource.data.isDemo == false
+        && isTimestamp(request.resource.data.createdAt)
+        && isTimestamp(request.resource.data.expiresAt)
+        && request.resource.data.expiresAt > request.resource.data.createdAt
+        && request.resource.data.expiresAt
+          <= request.resource.data.createdAt + duration.value(61, 'm');
+
+      allow delete: if isSelf(uid);
+    }
+
+    // ---------------------------------------------------------- activities
+    // Public activity plans ("who wants to ..."). Owner creates and cancels.
+    match /activities/{postId} {
+      allow get, list: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.id == postId
+        && request.resource.data.ownerId == request.auth.uid
+        && isAdult(request.resource.data.ownerAge)
+        && request.resource.data.status == 'active'
+        && request.resource.data.isDemo == false
+        && isString(request.resource.data.activityId)
+        && isString(request.resource.data.description)
+        && request.resource.data.description.size() <= 300
+        && request.resource.data.peopleNeeded is int
+        && request.resource.data.peopleNeeded >= 1
+        && request.resource.data.peopleNeeded <= 3
+        && request.resource.data.durationMinutes in [15, 30, 45, 60, 90, 120]
+        && isTimestamp(request.resource.data.startsAt)
+        && isTimestamp(request.resource.data.createdAt)
+        && isTimestamp(request.resource.data.expiresAt)
+        && request.resource.data.expiresAt
+          == request.resource.data.startsAt
+            + duration.value(request.resource.data.durationMinutes, 'm')
+        && request.resource.data.expiresAt > request.time;
+
+      allow update: if signedIn()
+        && request.auth.uid == resource.data.ownerId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['active', 'cancelled'];
+
+      allow delete: if signedIn() && request.auth.uid == resource.data.ownerId;
+    }
+
+    // ----------------------------------------------------- meetup_requests
+    // Only the two participants can read a request. The sender creates it; the
+    // recipient accepts/declines; either participant can withdraw/cancel (this
+    // also lets blocking tear down pending requests).
+    match /meetup_requests/{requestId} {
+      allow get, list: if signedIn()
+        && request.auth.uid in resource.data.participantIds;
+
+      allow create: if signedIn()
+        && request.resource.data.fromUserId == request.auth.uid
+        && request.resource.data.toUserId != request.auth.uid
+        && request.resource.data.participantIds
+          == [request.resource.data.fromUserId, request.resource.data.toUserId]
+        && request.resource.data.status == 'pending'
+        && request.resource.data.isDemo == false
+        && !isBlockedPair(request.auth.uid, request.resource.data.toUserId)
+        && isString(request.resource.data.activityId)
+        && isString(request.resource.data.message)
+        && request.resource.data.message.size() <= 140
+        && isTimestamp(request.resource.data.createdAt)
+        && isTimestamp(request.resource.data.expiresAt)
+        && request.resource.data.expiresAt > request.resource.data.createdAt
+        && request.resource.data.expiresAt
+          <= request.resource.data.createdAt + duration.value(31, 'm');
+
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participantIds
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'respondedAt', 'meetupId', 'chatId'])
+        && (
+          (request.resource.data.status == 'declined'
+            && request.auth.uid == resource.data.toUserId)
+          || request.resource.data.status == 'cancelled'
+          || (request.resource.data.status == 'accepted'
+            && request.auth.uid == resource.data.toUserId
+            && !isBlockedPair(request.auth.uid, resource.data.fromUserId)
+            && isString(request.resource.data.meetupId)
+            && isString(request.resource.data.chatId)
+            && request.resource.data.meetupId.size() > 0)
+        );
+
+      allow delete: if signedIn()
+        && request.auth.uid in resource.data.participantIds;
+    }
+
+    // -------------------------------------------------------------- meetups
+    // Created by the recipient of an accepted request inside a transaction.
+    // Only the two participants can read/update; the chat shares the meetup id.
+    match /meetups/{meetupId} {
+      allow get, list: if signedIn()
+        && request.auth.uid in resource.data.participantIds;
+
+      allow create: if signedIn()
+        && request.resource.data.id == meetupId
+        && request.resource.data.chatId == meetupId
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.participantIds.size() == 2
+        && request.auth.uid in request.resource.data.participantIds
+        && request.resource.data.status == 'scheduled'
+        && request.resource.data.confirmedBy == []
+        && request.resource.data.isDemo == false
+        && isTimestamp(request.resource.data.createdAt)
+        && isTimestamp(request.resource.data.updatedAt)
+        && isTimestamp(request.resource.data.agreedTime)
+        && isTimestamp(request.resource.data.expiresAt)
+        && request.resource.data.expiresAt > request.resource.data.agreedTime
+        && getAfter(/databases/$(database)/documents/meetup_requests/$(request.resource.data.requestId)).data.toUserId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/meetup_requests/$(request.resource.data.requestId)).data.status == 'accepted'
+        && getAfter(/databases/$(database)/documents/meetup_requests/$(request.resource.data.requestId)).data.participantIds == request.resource.data.participantIds;
+
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participantIds
+        && resource.data.status in ['scheduled', 'confirmed']
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['confirmedBy', 'status', 'updatedAt', 'cancelledBy', 'completedBy'])
+        && request.resource.data.participantIds == resource.data.participantIds
+        && (
+          // Confirm attendance (append-only; never removes the other person).
+          (request.resource.data.status in ['scheduled', 'confirmed']
+            && request.resource.data.confirmedBy
+              == resource.data.confirmedBy.concat([request.auth.uid])
+            && request.resource.data.confirmedBy.size() <= 2)
+          // Cancel the meetup.
+          || (request.resource.data.status == 'cancelled'
+            && request.resource.data.cancelledBy == request.auth.uid)
+          // Mark the meetup as completed.
+          || (request.resource.data.status == 'completed'
+            && request.resource.data.completedBy == request.auth.uid)
+        );
+
+      allow delete: if signedIn()
+        && request.auth.uid in resource.data.participantIds;
+
+      // Explicit, temporary, MUTUAL precise-location sharing.
+      // A participant can always read their own share. The other participant's
+      // exact coordinates are readable only while BOTH participants have an
+      // enabled, unexpired share. Writes are strictly self-only and capped at
+      // 30 minutes; sharing never happens automatically.
+      match /location_shares/{shareUid} {
+        allow get, list: if signedIn()
+          && request.auth.uid in meetupDoc(meetupId).participantIds
+          && (
+            shareUid == request.auth.uid
+            || (meetupDoc(meetupId).status in ['scheduled', 'confirmed']
+              && resource.data.enabled == true
+              && resource.data.expiresAt > request.time
+              && ownLocationShareActive(meetupId))
+          );
+
+        // Sharing can be started while the meetup is active, and can always be
+        // switched OFF (including right after the meetup is cancelled or
+        // completed, so stale coordinates are never left enabled).
+        allow create, update: if isSelf(shareUid)
+          && request.auth.uid in meetupDoc(meetupId).participantIds
+          && (meetupDoc(meetupId).status in ['scheduled', 'confirmed']
+            || request.resource.data.enabled == false)
+          && request.resource.data.uid == shareUid
+          && request.resource.data.enabled is bool
+          && isTimestamp(request.resource.data.updatedAt)
+          && isTimestamp(request.resource.data.expiresAt)
+          && (
+            request.resource.data.enabled == false
+            || (isNumber(request.resource.data.lat)
+              && isNumber(request.resource.data.lng)
+              && request.resource.data.lat >= -90
+              && request.resource.data.lat <= 90
+              && request.resource.data.lng >= -180
+              && request.resource.data.lng <= 180
+              && request.resource.data.expiresAt > request.time
+              && request.resource.data.expiresAt
+                <= request.time + duration.value(31, 'm'))
+          );
+
+        // Participants may delete shares inside their meetup (used when an
+        // account is deleted). Only the owner can create/update a share.
+        allow delete: if signedIn()
+          && request.auth.uid in meetupDoc(meetupId).participantIds;
+      }
+    }
+
+    // ---------------------------------------------------------------- chats
+    match /chats/{chatId} {
+      allow get, list: if signedIn()
+        && request.auth.uid in resource.data.participantIds;
+
+      allow create: if signedIn()
+        && request.resource.data.id == chatId
+        && request.resource.data.meetupId == chatId
+        && request.resource.data.participantIds.size() == 2
+        && request.auth.uid in request.resource.data.participantIds
+        && isTimestamp(request.resource.data.createdAt)
+        && getAfter(/databases/$(database)/documents/meetups/$(chatId)).data.chatId == chatId
+        && getAfter(/databases/$(database)/documents/meetups/$(chatId)).data.participantIds == request.resource.data.participantIds;
+
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participantIds
+        && !isBlockedPair(request.auth.uid, otherParticipant(resource.data.participantIds))
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderId', 'lastNotifiedAt'])
+        && request.resource.data.lastSenderId == request.auth.uid
+        && isString(request.resource.data.lastMessage)
+        && request.resource.data.lastMessage.size() <= 500;
+
+      allow delete: if signedIn()
+        && request.auth.uid in resource.data.participantIds;
+
+      match /messages/{messageId} {
+        allow get, list: if signedIn()
+          && request.auth.uid in chatDoc(chatId).participantIds;
+
+        // Messages are only writable while the meetup is active and only by a
+        // participant, as themselves, up to 500 characters.
+        allow create: if signedIn()
+          && request.auth.uid in chatDoc(chatId).participantIds
+          && !isBlockedPair(request.auth.uid, otherParticipant(chatDoc(chatId).participantIds))
+          && request.resource.data.senderId == request.auth.uid
+          && isString(request.resource.data.text)
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.readBy == [request.auth.uid]
+          && isTimestamp(request.resource.data.sentAt)
+          && request.resource.data.sentAt <= request.time + duration.value(5, 'm')
+          && meetupDoc(chatDoc(chatId).meetupId).status in ['scheduled', 'confirmed'];
+
+        // Read receipts only: the recipient can append their uid to readBy.
+        allow update: if signedIn()
+          && request.auth.uid in chatDoc(chatId).participantIds
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy'])
+          && request.resource.data.readBy.hasAll(resource.data.readBy)
+          && request.auth.uid in request.resource.data.readBy
+          && request.resource.data.senderId == resource.data.senderId
+          && request.resource.data.text == resource.data.text
+          && request.resource.data.sentAt == resource.data.sentAt;
+
+        allow delete: if signedIn()
+          && request.auth.uid in chatDoc(chatId).participantIds;
+      }
+    }
+
+    // --------------------------------------------------------- blocked_users
+    match /blocked_users/{uid} {
+      allow read, write: if false;
+
+      match /blocked/{blockedUid} {
+        allow get, list: if isSelf(uid);
+
+        allow create, update: if isSelf(uid)
+          && blockedUid != uid
+          && request.resource.data.uid == blockedUid
+          && isString(request.resource.data.name)
+          && request.resource.data.name.size() <= 80
+          && isTimestamp(request.resource.data.blockedAt);
+
+        allow delete: if isSelf(uid);
+      }
+    }
+
+    // -------------------------------------------------------------- reports
+    // Write-only moderation queue. Members can submit reports; only the Admin
+    // SDK (Firebase console / moderation tooling) can read or resolve them.
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.id == reportId
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.targetType in ['user', 'message', 'meetup']
+        && isString(request.resource.data.reason)
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 120
+        && isString(request.resource.data.details)
+        && request.resource.data.details.size() <= 1000
+        && isTimestamp(request.resource.data.createdAt);
+
+      allow read, update, delete: if false;
+    }
+
+    // Deny everything not explicitly allowed above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

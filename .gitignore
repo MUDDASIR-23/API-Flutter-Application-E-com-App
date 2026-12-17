@@ -44,5 +44,14 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Local secrets — never commit
+firebase.env.json
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+functions/node_modules/
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+
 # Widget Preview related
 .widget_preview/

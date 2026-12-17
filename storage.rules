@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// SATH Firebase Storage security rules.
+// Deploy with: firebase deploy --only storage
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    function underFiveMegabytes() {
+      return request.resource.size <= 5 * 1024 * 1024;
+    }
+
+    // Profile pictures: `profile_pictures/{uid}/avatar_<timestamp>.<ext>`.
+    // Only the owner can upload/replace/delete; any signed-in member can view.
+    match /profile_pictures/{uid}/{fileName} {
+      allow read: if signedIn();
+      allow write: if signedIn()
+        && request.auth.uid == uid
+        && isImage()
+        && underFiveMegabytes();
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Everything else is private.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
