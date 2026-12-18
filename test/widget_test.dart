@@ -14,6 +14,7 @@ import 'package:sath/models/report.dart';
 import 'package:sath/models/sath_user.dart';
 import 'package:sath/screens/auth/welcome_screen.dart';
 import 'package:sath/screens/safety/community_guidelines_screen.dart';
+import 'package:sath/widgets/safety_actions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<SharedPreferences> _newPreferences() async {
@@ -533,6 +534,87 @@ void main() {
         reason: 'Home tab should render cleanly again',
       );
       expect(find.textContaining('local sample people only'), findsOneWidget);
+
+      // Dispose the tree so periodic timers are cancelled cleanly.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('report sheet validates, submits and closes cleanly', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = DemoRepository(prefs);
+      await repo.signIn(
+        email: 'ahmed@alongside.demo',
+        password: DemoSeed.demoPassword,
+      );
+
+      await tester.pumpWidget(
+        AppScope(
+          repository: repo,
+          settings: AppSettings(prefs),
+          child: MaterialApp(
+            theme: SathTheme.dark,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: FilledButton(
+                    onPressed: () => showReportSheet(
+                      context,
+                      targetUserId: 'demo_bilal',
+                      targetType: ReportTargetType.user,
+                      targetId: 'demo_bilal',
+                      contextLabel: 'Profile of Bilal',
+                    ),
+                    child: const Text('Open report sheet'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open report sheet'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'Report sheet should render cleanly',
+      );
+      expect(find.text('Report'), findsOneWidget);
+
+      // Submitting without a reason shows inline validation.
+      await tester.ensureVisible(find.text('Send report'));
+      await tester.tap(find.text('Send report'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a reason first.'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Safety concern'));
+      await tester.tap(find.text('Safety concern'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Send report'));
+      await tester.tap(find.text('Send report'));
+      await tester.pumpAndSettle();
+
+      // Regression: disposing the details controller right after pop crashed
+      // the still-animating sheet.
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'Closing the report sheet should not crash',
+      );
+      expect(find.text('Report'), findsNothing);
+      expect(
+        find.text('Report sent. Our moderation team will review it.'),
+        findsOneWidget,
+      );
 
       // Dispose the tree so periodic timers are cancelled cleanly.
       await tester.pumpWidget(const SizedBox.shrink());
