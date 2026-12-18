@@ -35,7 +35,7 @@ class DemoAccountInfo {
   final String headline;
 }
 
-/// The single data contract the SATH UI talks to.
+/// The single data contract the Alongside UI talks to.
 ///
 /// * [FirebaseRepository] is the production implementation (Auth + Firestore +
 ///   Storage + FCM).

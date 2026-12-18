@@ -359,7 +359,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.menu_book_rounded,
               color: AppColors.amber,
               title: 'Community Guidelines',
-              subtitle: 'The rules that keep SATH safe',
+              subtitle: 'The rules that keep Alongside safe',
               onTap: () => _push(const CommunityGuidelinesScreen()),
             ),
             const SizedBox(height: 18),
@@ -505,7 +505,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 children: [
                   Text(
-                    'SATH · Don\'t Do It Alone.',
+                    'Alongside · Don\'t Do It Alone.',
                     style: TextStyle(
                       color: context.mutedColor,
                       fontSize: 11,
@@ -774,7 +774,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'This permanently removes your SATH profile, availability, plans, requests, meetups, chats and notifications. It cannot be undone.',
+              'This permanently removes your Alongside profile, availability, plans, requests, meetups, chats and notifications. It cannot be undone.',
               style: TextStyle(
                 color: context.mutedColor,
                 fontSize: 12,

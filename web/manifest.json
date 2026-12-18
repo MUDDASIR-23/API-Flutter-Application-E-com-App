@@ -1,11 +1,11 @@
 {
-    "name": "SATH",
-    "short_name": "SATH",
+    "name": "Alongside",
+    "short_name": "Alongside",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#090D18",
+    "theme_color": "#090D18",
+    "description": "Alongside - Find someone nearby to do it with. Don't Do It Alone.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

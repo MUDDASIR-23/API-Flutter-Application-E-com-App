@@ -90,12 +90,12 @@ class BrandLockup extends StatelessWidget {
         BrandMark(size: size),
         const SizedBox(height: 18),
         Text(
-          'SATH',
+          'Alongside',
           style: TextStyle(
             color: textColor,
-            fontSize: size * 0.52,
+            fontSize: size * 0.46,
             fontWeight: FontWeight.w900,
-            letterSpacing: size * 0.12,
+            letterSpacing: size * 0.012,
             height: 1,
           ),
         ),

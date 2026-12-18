@@ -36,7 +36,7 @@ class Validators {
     if (text.isEmpty) return 'Age is required';
     final parsed = int.tryParse(text);
     if (parsed == null) return 'Enter age as a number';
-    if (parsed < 18) return 'SATH is strictly for adults aged 18+';
+    if (parsed < 18) return 'Alongside is strictly for adults aged 18+';
     if (parsed > 99) return 'Enter a valid age';
     return null;
   }

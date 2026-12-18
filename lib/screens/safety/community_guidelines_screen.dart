@@ -57,7 +57,7 @@ class CommunityGuidelinesScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'SATH exists so adults can find someone to do things with — safely. These rules apply to everyone, everywhere in the app.',
+                    'Alongside exists so adults can find someone to do things with — safely. These rules apply to everyone, everywhere in the app.',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.88),
                       fontSize: 12,
@@ -167,7 +167,7 @@ class CommunityGuidelinesScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             Text(
-              'By creating an account you confirm you are 18 or older and agree to these guidelines. They may be updated as SATH grows.',
+              'By creating an account you confirm you are 18 or older and agree to these guidelines. They may be updated as Alongside grows.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: context.mutedColor,

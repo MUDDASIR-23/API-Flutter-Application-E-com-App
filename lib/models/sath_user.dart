@@ -58,7 +58,7 @@ int asInt(dynamic value, {int fallback = 0}) {
   return int.tryParse(value?.toString() ?? '') ?? fallback;
 }
 
-/// Public SATH profile. Coordinates stored here are ALWAYS coarse (rounded to
+/// Public Alongside profile. Coordinates stored here are ALWAYS coarse (rounded to
 /// two decimal places). Exact GPS coordinates never leave the device.
 class SathUser {
   const SathUser({

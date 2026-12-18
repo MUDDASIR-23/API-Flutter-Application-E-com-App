@@ -171,7 +171,7 @@ class _CreateMenuSheet extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'SATH only shares your approximate area. Exact GPS stays off unless you both explicitly opt in during an active meetup.',
+            'Alongside only shares your approximate area. Exact GPS stays off unless you both explicitly opt in during an active meetup.',
             style: TextStyle(
               color: context.mutedColor,
               fontSize: 10.5,

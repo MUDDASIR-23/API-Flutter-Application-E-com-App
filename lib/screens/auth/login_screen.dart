@@ -72,44 +72,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _forgotPassword() async {
-    final controller = TextEditingController(
-      text: _emailController.text.trim(),
-    );
     final email = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Reset password'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'We\'ll email you a secure reset link.',
-              style: TextStyle(color: dialogContext.mutedColor, fontSize: 12.5),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: controller,
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.email],
-              decoration: const InputDecoration(labelText: 'Email address'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: const Text('Send link'),
-          ),
-        ],
-      ),
+      builder: (_) =>
+          _ResetPasswordDialog(initialEmail: _emailController.text.trim()),
     );
-    controller.dispose();
     if (email == null || email.isEmpty || !mounted) return;
     if (Validators.email(email) != null) {
       showSathSnack(context, 'Enter a valid email address first.', error: true);
@@ -338,7 +305,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 22),
                 Center(
                   child: Text(
-                    'SATH is strictly for adults aged 18 and above.',
+                    'Alongside is strictly for adults aged 18 and above.',
                     style: TextStyle(color: context.mutedColor, fontSize: 10.8),
                   ),
                 ),
@@ -347,6 +314,67 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ResetPasswordDialog extends StatefulWidget {
+  const _ResetPasswordDialog({required this.initialEmail});
+
+  final String initialEmail;
+
+  @override
+  State<_ResetPasswordDialog> createState() => _ResetPasswordDialogState();
+}
+
+class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialEmail);
+  }
+
+  @override
+  void dispose() {
+    // Disposed here, once the dialog's exit animation has finished. Disposing
+    // right after Navigator.pop would crash the still-animating TextField.
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Reset password'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'We\'ll email you a secure reset link.',
+            style: TextStyle(color: context.mutedColor, fontSize: 12.5),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _controller,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            decoration: const InputDecoration(labelText: 'Email address'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: const Text('Send link'),
+        ),
+      ],
     );
   }
 }

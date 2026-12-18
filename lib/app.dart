@@ -28,10 +28,10 @@ Future<void> sathBackgroundHandler(RemoteMessage message) async {
     if (!FirebaseConfig.isConfigured) return;
     await Firebase.initializeApp(options: FirebaseConfig.options);
   }
-  debugPrint('SATH background message received: ${message.messageId}');
+  debugPrint('Alongside background message received: ${message.messageId}');
 }
 
-/// Boots SATH: decides between the real Firebase backend and the clearly
+/// Boots Alongside: decides between the real Firebase backend and the clearly
 /// labelled local Demo Mode, then hands control to [SathApp].
 class SathRoot extends StatefulWidget {
   const SathRoot({super.key, required this.preferences});
@@ -60,7 +60,7 @@ class _SathRootState extends State<SathRoot> {
       _initializing = true;
       _error = null;
     });
-    final forceDemo = const bool.fromEnvironment('SATH_FORCE_DEMO');
+    final forceDemo = const bool.fromEnvironment('ALONGSIDE_FORCE_DEMO');
     if (!FirebaseConfig.isConfigured || _demoRequested || forceDemo) {
       final repository = DemoRepository(widget.preferences);
       if (!mounted) return;
@@ -82,7 +82,9 @@ class _SathRootState extends State<SathRoot> {
         _initializing = false;
       });
     } catch (error, stackTrace) {
-      debugPrint('SATH: Firebase failed to initialise: $error\n$stackTrace');
+      debugPrint(
+        'Alongside: Firebase failed to initialise: $error\n$stackTrace',
+      );
       if (!mounted) return;
       setState(() {
         _error = error;
@@ -103,7 +105,7 @@ class _SathRootState extends State<SathRoot> {
   Widget build(BuildContext context) {
     if (_initializing) {
       return MaterialApp(
-        title: 'SATH',
+        title: 'Alongside',
         debugShowCheckedModeBanner: false,
         theme: _fallbackTheme(Brightness.light),
         darkTheme: _fallbackTheme(Brightness.dark),
@@ -113,7 +115,7 @@ class _SathRootState extends State<SathRoot> {
     }
     if (_error != null || _repository == null) {
       return MaterialApp(
-        title: 'SATH',
+        title: 'Alongside',
         debugShowCheckedModeBanner: false,
         theme: _fallbackTheme(Brightness.light),
         darkTheme: _fallbackTheme(Brightness.dark),
@@ -188,7 +190,7 @@ class _SathAppState extends State<SathApp> {
           repository: widget.repository,
           settings: widget.settings,
           child: MaterialApp(
-            title: 'SATH',
+            title: 'Alongside',
             debugShowCheckedModeBanner: false,
             scaffoldMessengerKey: _messengerKey,
             theme: SathTheme.light,
@@ -313,7 +315,7 @@ class SuspendedScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'This account has been suspended after a moderation review. If you believe this is a mistake, contact support@sath.app.',
+                'This account has been suspended after a moderation review. If you believe this is a mistake, contact support@alongside.app.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: context.mutedColor,
@@ -372,7 +374,7 @@ class BackendErrorScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'SATH is configured to use Firebase, but the connection failed. Check your Firebase project settings, internet connection, and dart-defines, then retry.',
+                'Alongside is configured to use Firebase, but the connection failed. Check your Firebase project settings, internet connection, and dart-defines, then retry.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: context.mutedColor,

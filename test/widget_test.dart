@@ -28,7 +28,10 @@ Future<DemoRepository> _newRepository([SharedPreferences? prefs]) async {
 
 Future<DemoRepository> _signedInAsAhmed([SharedPreferences? prefs]) async {
   final repo = await _newRepository(prefs);
-  await repo.signIn(email: 'ahmed@sath.demo', password: DemoSeed.demoPassword);
+  await repo.signIn(
+    email: 'ahmed@alongside.demo',
+    password: DemoSeed.demoPassword,
+  );
   return repo;
 }
 
@@ -105,7 +108,7 @@ void main() {
       expect(repo.demoAccounts, isNotEmpty);
 
       await repo.signIn(
-        email: 'ahmed@sath.demo',
+        email: 'ahmed@alongside.demo',
         password: DemoSeed.demoPassword,
       );
 
@@ -116,7 +119,10 @@ void main() {
       expect(profile.isDemo, isTrue);
 
       await expectLater(
-        repo.signIn(email: 'ahmed@sath.demo', password: 'not-the-password'),
+        repo.signIn(
+          email: 'ahmed@alongside.demo',
+          password: 'not-the-password',
+        ),
         throwsA(isA<SathException>()),
       );
     });
@@ -208,7 +214,7 @@ void main() {
 
       await repo.signOut();
       await repo.signIn(
-        email: 'sara@sath.demo',
+        email: 'sara@alongside.demo',
         password: DemoSeed.demoPassword,
       );
 
@@ -257,7 +263,7 @@ void main() {
 
       await repo.signOut();
       await repo.signIn(
-        email: 'ahmed@sath.demo',
+        email: 'ahmed@alongside.demo',
         password: DemoSeed.demoPassword,
       );
       await repo.confirmMeetup(accepted.meetupId!);
@@ -312,7 +318,10 @@ void main() {
       expect(await repo.fetchProfile('demo_ahmed'), isNull);
 
       await expectLater(
-        repo.signIn(email: 'ahmed@sath.demo', password: DemoSeed.demoPassword),
+        repo.signIn(
+          email: 'ahmed@alongside.demo',
+          password: DemoSeed.demoPassword,
+        ),
         throwsA(isA<SathException>()),
       );
 
@@ -343,7 +352,7 @@ void main() {
     });
   });
 
-  group('SATH UI smoke tests', () {
+  group('Alongside UI smoke tests', () {
     testWidgets('welcome screen shows branding and demo accounts', (
       tester,
     ) async {
@@ -361,7 +370,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('SATH'), findsOneWidget);
+      expect(find.text('Alongside'), findsOneWidget);
       expect(find.text("Don't do it\nalone."), findsOneWidget);
       expect(find.textContaining('Ahmed'), findsWidgets);
       expect(find.textContaining('DEMO'), findsWidgets);
@@ -470,6 +479,26 @@ void main() {
         find.text('Real people, real plans, right around you.'),
         findsOneWidget,
       );
+
+      // Sending a meetup request from Discover must close the sheet cleanly.
+      // Regression: the sheet's intro controller used to be disposed while the
+      // sheet was still animating out, which crashed the app.
+      await tester.tap(find.textContaining('Ask to ').first);
+      await tester.pumpAndSettle();
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'Request sheet should render cleanly',
+      );
+      expect(find.text('Send a meetup request'), findsOneWidget);
+      await tester.tap(find.text('Send request'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'Closing the request sheet should not crash',
+      );
+      expect(find.text('Send a meetup request'), findsNothing);
 
       // Meetups tab.
       await tester.tap(find.byIcon(Icons.event_note_outlined));

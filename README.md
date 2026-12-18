@@ -1,6 +1,6 @@
-# SATH — “Don’t Do It Alone.”
+# Alongside — “Don’t Do It Alone.”
 
-**SATH** (*Find Someone to Do It With*) is a real-time social meetup app built with Flutter and Firebase. It helps adults (18+) find someone nearby who is free **right now** to share a chai, coffee, meal, walk, workout, gaming session, study block, shopping trip, hangout — or just talk.
+**Alongside** (*Find Someone to Do It With*) is a real-time social meetup app built with Flutter and Firebase. It helps adults (18+) find someone nearby who is free **right now** to share a chai, coffee, meal, walk, workout, gaming session, study block, shopping trip, hangout — or just talk.
 
 > **Tagline:** Don’t Do It Alone.
 
@@ -74,9 +74,9 @@ flutter pub get
 
 ### Demo Mode (zero setup)
 
-No Firebase project is required to preview the app. When Firebase compile-time configuration is missing (the default in this repository), SATH boots into a **clearly-labelled local Demo Mode**:
+No Firebase project is required to preview the app. When Firebase compile-time configuration is missing (the default in this repository), Alongside boots into a **clearly-labelled local Demo Mode**:
 
-- A `DEMO` badge appears in the app; demo data is stored **only on the device** (`SharedPreferences`, key `sath_demo_state_v2`) and is never uploaded anywhere.
+- A `DEMO` badge appears in the app; demo data is stored **only on the device** (`SharedPreferences`, key `sath_demo_state_v3`) and is never uploaded anywhere.
 - Demo data is never mixed with Firebase data. In Firebase Mode there are no seeded users or fake counts.
 - Real GPS is skipped; the demo uses a fixed Lahore centre `(31.52, 74.36)` and 8 fictional Lahore profiles.
 - Google Sign-In and push notifications are disabled in Demo Mode; everything else works against the local repository.
@@ -85,10 +85,10 @@ No Firebase project is required to preview the app. When Firebase compile-time c
 
 | Email | Name | Age | Typical activities |
 | --- | --- | --- | --- |
-| `ahmed@sath.demo` | Ahmed | 24 | Chai · Walk |
-| `sara@sath.demo` | Sara | 26 | Coffee · Study |
-| `bilal@sath.demo` | Bilal | 27 | Gaming · Hangout |
-| `hina@sath.demo` | Hina | 23 | Lunch · Shopping |
+| `ahmed@alongside.demo` | Ahmed | 24 | Chai · Walk |
+| `sara@alongside.demo` | Sara | 26 | Coffee · Study |
+| `bilal@alongside.demo` | Bilal | 27 | Gaming · Hangout |
+| `hina@alongside.demo` | Hina | 23 | Lunch · Shopping |
 
 You can also sign up a new local demo account, or reset all demo data from **Profile → Reset demo data**.
 
@@ -99,7 +99,7 @@ flutter run
 To force Demo Mode even when Firebase dart-defines are present:
 
 ```bash
-flutter run --dart-define=SATH_FORCE_DEMO=true
+flutter run --dart-define=ALONGSIDE_FORCE_DEMO=true
 ```
 
 ### Firebase Mode
@@ -124,7 +124,7 @@ flutter run --dart-define-from-file=firebase.env.json
 | `FIREBASE_MEASUREMENT_ID` | optional | Analytics measurement ID (not required) |
 | `GOOGLE_WEB_CLIENT_ID` | optional | Required for Google Sign-In (`serverClientId`) |
 
-No secrets or `google-services.json` are committed. If Firebase initialisation fails, SATH shows an error screen with **Try again** and an explicit **Preview in Demo Mode instead** button — it never silently falls back.
+No secrets or `google-services.json` are committed. If Firebase initialisation fails, Alongside shows an error screen with **Try again** and an explicit **Preview in Demo Mode instead** button — it never silently falls back.
 
 > The Firebase code paths compile and pass `flutter analyze`, but they could not be executed against a live Firebase project in the development environment (no credentials were available). Follow the setup below and verify on a device before shipping.
 
@@ -209,7 +209,7 @@ flutter build apk --release --dart-define-from-file=firebase.env.json
 ```bash
 # 1. Sign in and select your project
 firebase login
-firebase use --add          # choose your SATH project and give it an alias
+firebase use --add          # choose your Alongside project and give it an alias
 
 # 2. Install Cloud Functions dependencies
 cd functions
@@ -268,7 +268,7 @@ Notes:
 ## Privacy & safety model
 
 - **No exact location by default.** All stored profile, availability, post, request and meetup coordinates are rounded to two decimal places (~1.1 km grid) plus a short geohash. Distance labels in the UI are approximate.
-- **Precise location is opt-in, mutual and temporary.** Only during an active meetup can a participant start sharing exact GPS. The share is written to `meetups/{meetupId}/location_shares/{uid}` with `expiresAt` at most 30 minutes ahead. Firestore rules allow the *other* participant to read it only while **both** participants have an enabled, unexpired share. Stopping sharing or closing the meetup disables it immediately. The UI opens coordinates in a maps app via `geo:`/`https:` links — SATH itself never displays a raw coordinate list.
+- **Precise location is opt-in, mutual and temporary.** Only during an active meetup can a participant start sharing exact GPS. The share is written to `meetups/{meetupId}/location_shares/{uid}` with `expiresAt` at most 30 minutes ahead. Firestore rules allow the *other* participant to read it only while **both** participants have an enabled, unexpired share. Stopping sharing or closing the meetup disables it immediately. The UI opens coordinates in a maps app via `geo:`/`https:` links — Alongside itself never displays a raw coordinate list.
 - **Public places first.** The app repeatedly recommends busy, well-lit public places and includes tips in request/meetup screens and the Safety Center.
 - **Blocking** is symmetric in effect: once either user blocks the other, requests and messages between them are rejected, pending requests are withdrawn, and blocked users are filtered from Discover/Home feeds.
 - **Reporting** supports users, messages and meetups; reports go to the write-only `reports` collection for moderation.
@@ -318,11 +318,11 @@ Ads are **disabled** in this release (`AdsConfig.enabled = false` in `lib/ads/ad
   - `POST_NOTIFICATIONS` (Android 13+)
   - `READ_EXTERNAL_STORAGE` (`maxSdkVersion=32`, for gallery picking on older Android)
 - `<queries>` entries for `geo:`/`https:` map links, `tel:` dialer and `ACTION_PROCESS_TEXT`
-- App label: **SATH**
+- App label: **Alongside**
 
 ### iOS (`ios/Runner/Info.plist`)
 
-- Display name **SATH**, bundle id `com.sath.app`
+- Display name **Alongside**, bundle id `com.sath.app`
 - `NSLocationWhenInUseUsageDescription` explaining approximate discovery vs explicit 15-minute meetup sharing
 - `NSPhotoLibraryUsageDescription` for profile photos
 - `UIBackgroundModes: remote-notification` for FCM

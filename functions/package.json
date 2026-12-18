@@ -1,6 +1,6 @@
 {
   "name": "sath-functions",
-  "description": "SATH Cloud Functions: FCM push mirroring and scheduled expiry/reminder jobs",
+  "description": "Alongside Cloud Functions: FCM push mirroring and scheduled expiry/reminder jobs",
   "private": true,
   "main": "index.js",
   "engines": {

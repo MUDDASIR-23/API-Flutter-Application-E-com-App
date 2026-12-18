@@ -39,7 +39,7 @@ class FirebaseRepository implements SathRepository {
       final title =
           message.notification?.title ??
           message.data['title']?.toString() ??
-          'SATH';
+          'Alongside';
       final body =
           message.notification?.body ?? message.data['body']?.toString() ?? '';
       if (title.isEmpty && body.isEmpty) return;
@@ -58,7 +58,7 @@ class FirebaseRepository implements SathRepository {
         try {
           await _savePushToken(uid, token);
         } catch (error) {
-          debugPrint('SATH: could not refresh FCM token: $error');
+          debugPrint('Alongside: could not refresh FCM token: $error');
         }
       }
     });
@@ -122,7 +122,7 @@ class FirebaseRepository implements SathRepository {
     } catch (error) {
       // Messaging can be unavailable (for example on desktop or before
       // google-services.json is added). Everything else keeps working.
-      debugPrint('SATH: push registration skipped: $error');
+      debugPrint('Alongside: push registration skipped: $error');
     }
   }
 
@@ -166,7 +166,7 @@ class FirebaseRepository implements SathRepository {
       }
       throw SathException(fallback);
     }
-    debugPrint('SATH unexpected error: $error');
+    debugPrint('Alongside unexpected error: $error');
     throw SathException(fallback);
   }
 
@@ -221,7 +221,7 @@ class FirebaseRepository implements SathRepository {
       await ref.set(notification.toMap());
     } catch (error) {
       // Notifications are best-effort and must never break the main action.
-      debugPrint('SATH: notification not created: $error');
+      debugPrint('Alongside: notification not created: $error');
     }
   }
 
@@ -320,7 +320,7 @@ class FirebaseRepository implements SathRepository {
   }) async {
     if (profile.age < 18) {
       throw const SathException(
-        'SATH is strictly for adults aged 18 and above.',
+        'Alongside is strictly for adults aged 18 and above.',
       );
     }
     UserCredential? credential;
@@ -357,7 +357,7 @@ class FirebaseRepository implements SathRepository {
       await _users.doc(user.uid).set(_profileFields(created, isNew: true));
       await _sendNotification(
         userId: user.uid,
-        title: 'Welcome to SATH 👋',
+        title: 'Welcome to Alongside 👋',
         body: 'Tap I\'m Available Now whenever you\'re free, or post a plan and see who\'s up for it.',
         type: AppNotificationType.system,
       );
@@ -502,7 +502,7 @@ class FirebaseRepository implements SathRepository {
     try {
       if (user.age < 18) {
         throw const SathException(
-          'SATH is strictly for adults aged 18 and above.',
+          'Alongside is strictly for adults aged 18 and above.',
         );
       }
       final created = SathUser(
@@ -523,7 +523,7 @@ class FirebaseRepository implements SathRepository {
       await _users.doc(uid).set(_profileFields(created, isNew: true));
       await _sendNotification(
         userId: uid,
-        title: 'Welcome to SATH 👋',
+        title: 'Welcome to Alongside 👋',
         body: 'Complete your first plan or tap I\'m Available Now to let nearby people know you\'re free.',
         type: AppNotificationType.system,
       );
@@ -947,7 +947,7 @@ class FirebaseRepository implements SathRepository {
       // The scheduled Cloud Function sends the expiry notification + push.
       await _availability.doc(uid).update({'active': false});
     } catch (error) {
-      debugPrint('SATH: expiry check skipped: $error');
+      debugPrint('Alongside: expiry check skipped: $error');
     }
   }
 
@@ -1479,7 +1479,7 @@ class FirebaseRepository implements SathRepository {
       final share = LocationShare.fromMap(uid, snap.data()!);
       await ref.set(share.disabled(DateTime.now()).toMap());
     } catch (error) {
-      debugPrint('SATH: could not stop location sharing: $error');
+      debugPrint('Alongside: could not stop location sharing: $error');
     }
   }
 
@@ -1743,7 +1743,7 @@ class FirebaseRepository implements SathRepository {
         await _sendNotification(
           userId: otherUid,
           title:
-              'New message from ${chat.participantNames[uid] ?? 'SATH member'}',
+              'New message from ${chat.participantNames[uid] ?? 'Alongside member'}',
           body: clean.length > 90 ? '${clean.substring(0, 90)}…' : clean,
           type: AppNotificationType.message,
           data: {'chatId': chatId, 'meetupId': chat.meetupId},
@@ -1781,7 +1781,7 @@ class FirebaseRepository implements SathRepository {
       }
       if (changed) await batch.commit();
     } catch (error) {
-      debugPrint('SATH: markChatRead skipped: $error');
+      debugPrint('Alongside: markChatRead skipped: $error');
     }
   }
 
@@ -1919,7 +1919,7 @@ class FirebaseRepository implements SathRepository {
           .doc(notificationId)
           .update({'read': true});
     } catch (error) {
-      debugPrint('SATH: could not mark notification read: $error');
+      debugPrint('Alongside: could not mark notification read: $error');
     }
   }
 
@@ -1940,7 +1940,7 @@ class FirebaseRepository implements SathRepository {
       }
       await batch.commit();
     } catch (error) {
-      debugPrint('SATH: could not mark all notifications read: $error');
+      debugPrint('Alongside: could not mark all notifications read: $error');
     }
   }
 

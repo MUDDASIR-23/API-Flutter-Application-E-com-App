@@ -18,7 +18,7 @@ import '../models/sath_user.dart';
 import 'demo_seed.dart';
 import 'sath_repository.dart';
 
-const String _demoStorageKey = 'sath_demo_state_v2';
+const String _demoStorageKey = 'sath_demo_state_v3';
 
 class _DemoState {
   Map<String, SathUser> users = {};
@@ -350,11 +350,24 @@ class DemoRepository implements SathRepository {
     if (!_changes.isClosed) _changes.add(null);
   }
 
-  Stream<T> _watch<T>(T Function() read) async* {
-    yield read();
-    await for (final _ in _changes.stream) {
-      yield read();
-    }
+  Stream<T> _watch<T>(T Function() read) {
+    // Broadcast so a widget may listen, cancel and listen again (for example
+    // a StreamBuilder inside a ListView child that scrolls out of view and
+    // back in). A single-subscription async* stream would throw
+    // "Stream has already been listened to" in that situation.
+    late final StreamController<T> controller;
+    StreamSubscription<void>? subscription;
+    controller = StreamController<T>.broadcast(
+      onListen: () {
+        controller.add(read());
+        subscription = _changes.stream.listen((_) => controller.add(read()));
+      },
+      onCancel: () {
+        subscription?.cancel();
+        subscription = null;
+      },
+    );
+    return controller.stream;
   }
 
   String _newId(String prefix) =>
@@ -393,9 +406,22 @@ class DemoRepository implements SathRepository {
   // ------------------------------------------------------------------- Auth
 
   @override
-  Stream<String?> authUidStream() async* {
-    yield _state.currentUid;
-    yield* _auth.stream;
+  Stream<String?> authUidStream() {
+    // Broadcast for the same reason as _watch: the auth StreamBuilder must be
+    // able to resubscribe safely.
+    late final StreamController<String?> controller;
+    StreamSubscription<String?>? subscription;
+    controller = StreamController<String?>.broadcast(
+      onListen: () {
+        controller.add(_state.currentUid);
+        subscription = _auth.stream.listen(controller.add);
+      },
+      onCancel: () {
+        subscription?.cancel();
+        subscription = null;
+      },
+    );
+    return controller.stream;
   }
 
   @override
@@ -412,7 +438,7 @@ class DemoRepository implements SathRepository {
   }) async {
     if (profile.age < 18) {
       throw const SathException(
-        'SATH is strictly for adults aged 18 and above.',
+        'Alongside is strictly for adults aged 18 and above.',
       );
     }
     final normalizedEmail = email.trim().toLowerCase();
@@ -453,7 +479,7 @@ class DemoRepository implements SathRepository {
     _state.passwordByUid[uid] = password;
     _addNotification(
       userId: uid,
-      title: 'Welcome to SATH 👋',
+      title: 'Welcome to Alongside 👋',
       body: 'Tap I\'m Available Now whenever you\'re free, or post a plan and see who\'s up for it.',
       type: AppNotificationType.system,
     );
@@ -625,7 +651,7 @@ class DemoRepository implements SathRepository {
           userId: meetup.otherUid(uid),
           title: 'Meetup cancelled',
           body:
-              '${meetup.nameOf(uid)} deleted their SATH account, so this meetup was cancelled.',
+              '${meetup.nameOf(uid)} deleted their Alongside account, so this meetup was cancelled.',
           type: AppNotificationType.cancelled,
           data: {'meetupId': meetup.id},
         );
@@ -1411,7 +1437,7 @@ class DemoRepository implements SathRepository {
       _addNotification(
         userId: otherUid,
         title:
-            'New message from ${chat.participantNames[uid] ?? 'SATH member'}',
+            'New message from ${chat.participantNames[uid] ?? 'Alongside member'}',
         body: clean.length > 90 ? '${clean.substring(0, 90)}…' : clean,
         type: AppNotificationType.message,
         data: {'chatId': chatId, 'meetupId': chat.meetupId},

@@ -73,17 +73,23 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         children: [
                           const BrandMark(size: 42, showShadow: false),
                           const SizedBox(width: 10),
-                          const Text(
-                            'SATH',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 21,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 3,
+                          const Expanded(
+                            child: Text(
+                              'Alongside',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 21,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.3,
+                              ),
                             ),
                           ),
-                          const Spacer(),
-                          if (repo.isDemo) const DemoBadge(),
+                          if (repo.isDemo) ...[
+                            const SizedBox(width: 8),
+                            const DemoBadge(),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 42),
@@ -351,7 +357,7 @@ class _DemoPanel extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Firebase isn\'t connected in this build, so SATH is running on local sample data. Every action is real and saved on this device — nothing is uploaded, and these fictional people never appear in production.',
+            'Firebase isn\'t connected in this build, so Alongside is running on local sample data. Every action is real and saved on this device — nothing is uploaded, and these fictional people never appear in production.',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.62),
               fontSize: 11,
@@ -438,7 +444,7 @@ class _DemoPanel extends StatelessWidget {
               );
             }),
             Text(
-              'Or log in with any demo email (e.g. ahmed@sath.demo) and password demo1234.',
+              'Or log in with any demo email (e.g. ahmed@alongside.demo) and password demo1234.',
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.45),
                 fontSize: 10,

@@ -9,7 +9,7 @@ import '../../widgets/gradient_button.dart';
 import '../../widgets/profile_form.dart';
 import '../safety/community_guidelines_screen.dart';
 
-/// Shown after Google Sign-In when the account has no SATH profile yet.
+/// Shown after Google Sign-In when the account has no Alongside profile yet.
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key});
 
@@ -136,7 +136,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       );
       await repo.createProfile(profile);
     } catch (error) {
-      debugPrint('SATH: profile setup failed: $error');
+      debugPrint('Alongside: profile setup failed: $error');
       if (!mounted) return;
       setState(() {
         _loading = false;

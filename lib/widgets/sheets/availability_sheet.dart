@@ -56,7 +56,11 @@ class _AvailabilitySheetState extends State<_AvailabilitySheet> {
     _duration = 30;
     _areaController = TextEditingController(text: widget.user.areaName);
     _cityController = TextEditingController(text: widget.user.city);
-    _detectLocation();
+    // AppScope.of(context) is not allowed during initState, so start the
+    // coarse location lookup once the first frame has mounted.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _detectLocation();
+    });
   }
 
   @override

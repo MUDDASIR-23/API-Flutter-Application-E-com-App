@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// SATH Firebase Storage security rules.
+// Alongside Firebase Storage security rules.
 // Deploy with: firebase deploy --only storage
 service firebase.storage {
   match /b/{bucket}/o {

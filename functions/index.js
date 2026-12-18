@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * SATH Cloud Functions (2nd gen).
+ * Alongside Cloud Functions (2nd gen).
  *
  * 1. pushOnNotification   – mirrors every in-app notification
  *                           (users/{uid}/notifications/{id}) to FCM push.
@@ -110,7 +110,7 @@ exports.pushOnNotification = onDocumentCreated(
     data.type = String(notification.type || 'system');
     data.notificationId = snap.id;
 
-    const title = String(notification.title || 'SATH');
+    const title = String(notification.title || 'Alongside');
     const body = String(notification.body || '');
 
     // FCM allows at most 500 tokens per multicast request.

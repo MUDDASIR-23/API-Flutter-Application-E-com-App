@@ -64,7 +64,7 @@ class Meetup {
 
   String otherUid(String uid) =>
       participantIds.firstWhere((id) => id != uid, orElse: () => uid);
-  String nameOf(String uid) => participantNames[uid] ?? 'SATH member';
+  String nameOf(String uid) => participantNames[uid] ?? 'Alongside member';
   String photoOf(String uid) => participantPhotos[uid] ?? '';
   int ageOf(String uid) => participantAges[uid] ?? 0;
 

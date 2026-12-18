@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Central palette for SATH. Every screen pulls its colours from here so the
+/// Central palette for Alongside. Every screen pulls its colours from here so the
 /// light and dark themes stay consistent.
 class AppColors {
   AppColors._();

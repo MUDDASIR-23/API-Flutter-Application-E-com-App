@@ -237,7 +237,7 @@ class _CreateActivityScreenState extends State<CreateActivityScreen> {
                       const SizedBox(width: 9),
                       Expanded(
                         child: Text(
-                          '18+ only. SATH never promotes tobacco — prefer a smoke-free plan?',
+                          '18+ only. Alongside never promotes tobacco — prefer a smoke-free plan?',
                           style: TextStyle(
                             color: context.mutedColor,
                             fontSize: 11,

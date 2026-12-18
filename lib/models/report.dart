@@ -82,7 +82,7 @@ class BlockedUser {
   factory BlockedUser.fromMap(String uid, Map<String, dynamic> map) {
     return BlockedUser(
       uid: uid,
-      name: (map['name'] ?? 'SATH member').toString(),
+      name: (map['name'] ?? 'Alongside member').toString(),
       blockedAt: asDateTime(map['blockedAt']),
     );
   }

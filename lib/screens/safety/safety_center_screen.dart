@@ -181,7 +181,7 @@ class SafetyCenterScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 9),
                   Text(
-                    'SATH shows only your area and city — never your exact GPS position. During an active meetup, you and the other person can each choose to share precise location for 15 minutes. It only works when you both opt in, and it stops automatically.',
+                    'Alongside shows only your area and city — never your exact GPS position. During an active meetup, you and the other person can each choose to share precise location for 15 minutes. It only works when you both opt in, and it stops automatically.',
                     style: TextStyle(
                       color: context.mutedColor,
                       fontSize: 11,
@@ -273,7 +273,7 @@ class SafetyCenterScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Outside Pakistan? Dial your local emergency number. SATH is not an emergency service and cannot contact help for you.',
+                    'Outside Pakistan? Dial your local emergency number. Alongside is not an emergency service and cannot contact help for you.',
                     style: TextStyle(
                       color: context.mutedColor,
                       fontSize: 9.8,

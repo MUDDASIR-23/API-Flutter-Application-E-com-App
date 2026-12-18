@@ -18,7 +18,7 @@
         android:maxSdkVersion="32" />
 
     <application
-        android:label="SATH"
+        android:label="Alongside"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

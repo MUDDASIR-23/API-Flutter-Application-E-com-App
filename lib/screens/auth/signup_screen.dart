@@ -143,7 +143,7 @@ class _SignupScreenState extends State<SignupScreen> {
           }
         } catch (photoError) {
           // The account is already usable; the photo can be added later.
-          debugPrint('SATH: profile photo upload skipped: $photoError');
+          debugPrint('Alongside: profile photo upload skipped: $photoError');
         }
       }
       if (!mounted) return;
@@ -438,7 +438,7 @@ class _AccountStep extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'SATH is strictly 18+. Your exact location is never shown, and you control when you appear as available.',
+                    'Alongside is strictly 18+. Your exact location is never shown, and you control when you appear as available.',
                     style: TextStyle(
                       color: context.mutedColor,
                       fontSize: 11,
@@ -648,7 +648,7 @@ class _ProfileStep extends StatelessWidget {
           ],
           const SizedBox(height: 20),
           GradientButton(
-            label: 'Create my SATH account',
+            label: 'Create my Alongside account',
             icon: Icons.rocket_launch_rounded,
             loading: loading,
             onPressed: onCreate,

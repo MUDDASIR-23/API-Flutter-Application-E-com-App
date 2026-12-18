@@ -460,7 +460,7 @@ class _ChatSafetyBanner extends StatelessWidget {
           const SizedBox(width: 7),
           Expanded(
             child: Text(
-              'Keep chats in SATH until you trust each other. Never share bank details or your address.',
+              'Keep chats in Alongside until you trust each other. Never share bank details or your address.',
               style: TextStyle(
                 color: context.mutedColor,
                 fontSize: 9.8,

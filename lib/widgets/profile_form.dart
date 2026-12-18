@@ -86,7 +86,7 @@ class ProfileForm extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   _EditableAvatar(
-                    name: name.isEmpty ? 'SATH' : name,
+                    name: name.isEmpty ? 'Alongside' : name,
                     bytes: photoBytes,
                     photoUrl: photoUrl,
                   ),
@@ -290,7 +290,7 @@ class ProfileForm extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Smoke Together is 18+ only and never promotes tobacco. SATH doesn\'t sell or recommend tobacco products — smoke-free plans like Chai or Just Talk are always welcome.',
+                    'Smoke Together is 18+ only and never promotes tobacco. Alongside doesn\'t sell or recommend tobacco products — smoke-free plans like Chai or Just Talk are always welcome.',
                     style: TextStyle(
                       color: context.mutedColor,
                       fontSize: 10.5,
@@ -375,7 +375,7 @@ class ProfileForm extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'Only adults 18+ can use SATH. Your exact location is never shown to others.',
+          'Only adults 18+ can use Alongside. Your exact location is never shown to others.',
           style: TextStyle(
             color: context.mutedColor,
             fontSize: 10.5,

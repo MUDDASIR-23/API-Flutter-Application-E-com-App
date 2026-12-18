@@ -2,7 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 /// Compile-time Firebase configuration.
 ///
-/// SATH runs in a clearly-labelled local Demo Mode until Firebase credentials
+/// Alongside runs in a clearly-labelled local Demo Mode until Firebase credentials
 /// are supplied. Provide them with `--dart-define-from-file=firebase.env.json`
 /// (see `firebase.env.example.json` and README.md). No secrets are committed.
 class FirebaseConfig {

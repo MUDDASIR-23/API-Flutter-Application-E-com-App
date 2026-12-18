@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// A single activity category shown across SATH.
+/// A single activity category shown across Alongside.
 ///
 /// The catalogue is intentionally data-driven so more activities can be added
 /// later (or loaded from Firestore in a future release) without touching the UI.
@@ -205,7 +205,7 @@ const List<String> kReportReasons = [
 const List<String> kPublicPlaceTips = [
   'Meet in a busy, well-lit public place — a café, park, mall or campus.',
   'Tell a friend where you are going and who you are meeting.',
-  'Keep the conversation inside SATH until you feel comfortable.',
+  'Keep the conversation inside Alongside until you feel comfortable.',
   'Never share your home address or financial details.',
   'You can cancel, block or report at any time.',
 ];
@@ -220,7 +220,7 @@ class GuidelineSection {
 const List<GuidelineSection> kCommunityGuidelines = [
   GuidelineSection(
     'Adults only (18+)',
-    'SATH is strictly for adults aged 18 and above. Any account suspected of belonging to a minor is removed.',
+    'Alongside is strictly for adults aged 18 and above. Any account suspected of belonging to a minor is removed.',
     Icons.verified_user_rounded,
   ),
   GuidelineSection(
@@ -230,7 +230,7 @@ const List<GuidelineSection> kCommunityGuidelines = [
   ),
   GuidelineSection(
     'Meet in public',
-    'Choose busy public places for first meetups. SATH shares only an approximate area by default; precise location is off unless you both explicitly opt in temporarily.',
+    'Choose busy public places for first meetups. Alongside shares only an approximate area by default; precise location is off unless you both explicitly opt in temporarily.',
     Icons.location_city_rounded,
   ),
   GuidelineSection(
@@ -240,12 +240,12 @@ const List<GuidelineSection> kCommunityGuidelines = [
   ),
   GuidelineSection(
     'Legal and safe activities only',
-    'Do not use SATH to organise anything illegal, unsafe or restricted. Smoking-related meetups are limited to adults and SATH never sells or promotes tobacco — smoke-free alternatives are always welcome.',
+    'Do not use Alongside to organise anything illegal, unsafe or restricted. Smoking-related meetups are limited to adults and Alongside never sells or promotes tobacco — smoke-free alternatives are always welcome.',
     Icons.gavel_rounded,
   ),
   GuidelineSection(
     'No spam or solicitation',
-    'SATH is not a marketplace, dating service, or advertising board. Requests are rate-limited and unsolicited bulk messaging is blocked.',
+    'Alongside is not a marketplace, dating service, or advertising board. Requests are rate-limited and unsolicited bulk messaging is blocked.',
     Icons.block_rounded,
   ),
   GuidelineSection(

@@ -112,16 +112,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: [
                         const BrandMark(size: 38, showShadow: false),
                         const SizedBox(width: 10),
-                        const Text(
-                          'SATH',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2.4,
+                        const Expanded(
+                          child: Text(
+                            'Alongside',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.2,
+                            ),
                           ),
                         ),
-                        const Spacer(),
                         TextButton(
                           onPressed: _finish,
                           style: TextButton.styleFrom(
@@ -215,37 +218,48 @@ class _PageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 26),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _Illustration(page: page, index: index),
-          const SizedBox(height: 34),
-          Text(
-            page.title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 34,
-              fontWeight: FontWeight.w900,
-              height: 1.08,
-              letterSpacing: -1.2,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Scrolls on short screens / large text scales instead of overflowing.
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 28).clamp(0.0, 100000.0),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Illustration(page: page, index: index),
+                const SizedBox(height: 34),
+                Text(
+                  page.title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 34,
+                    fontWeight: FontWeight.w900,
+                    height: 1.08,
+                    letterSpacing: -1.2,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  page.body,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.68),
+                    fontSize: 14,
+                    height: 1.55,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
-          Text(
-            page.body,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.68),
-              fontSize: 14,
-              height: 1.55,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

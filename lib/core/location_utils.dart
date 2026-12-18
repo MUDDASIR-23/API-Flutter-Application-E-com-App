@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-/// Location helpers that keep SATH privacy-first.
+/// Location helpers that keep Alongside privacy-first.
 ///
 /// Exact GPS coordinates are only ever used on-device. Anything sent to
 /// Firestore is rounded to two decimal places (roughly a 1 km grid), and
