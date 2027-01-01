@@ -71,6 +71,14 @@ abstract class SathRepository {
   Future<void> createProfile(SathUser user);
   Future<void> updateProfile(SathUser user);
 
+  /// Stores only the coarsened (~1 km) area of the signed-in member so the
+  /// nearby map can centre on them. Exact GPS coordinates never leave the
+  /// device.
+  Future<void> updateApproximateLocation({
+    required double lat,
+    required double lng,
+  });
+
   /// Deletes the signed-in account. [password] is used for a fresh
   /// re-authentication when the account uses email/password sign-in.
   Future<void> deleteAccount({String? password});

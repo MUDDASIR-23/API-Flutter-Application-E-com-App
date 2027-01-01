@@ -35,6 +35,7 @@
 - **12 activity categories** — Smoke Together (18+ only, non-promotional, with a smoke-free alternative suggestion), Chai, Coffee, Lunch, Dinner, Walk, Gym, Gaming, Study, Shopping, Hangout and Just Talk.
 - **Create a plan** — publish an activity plan (time, duration, people needed, area, description) and see ranked **matches** who are available for the same activity.
 - **Discover** — browse live *Available Now* windows and public plans with filters for activity, city/area text, distance and availability duration.
+- **Nearby map** — a third Discover mode (`Map`) powered by `flutter_map` + OpenStreetMap tiles (no API key, no billing). It plots live availability windows and open plans from the active backend as **approximate-area pins** (rounded to a ~1 km grid, with an ~680 m area circle), lets you tap a pin for a summary card and send a real request, and has a **Use my approximate location** button that stores only the coarsened area on your profile / live pin. Demo Mode uses fictional Lahore pins and is labelled on the map; Firebase Mode only ever shows real Firestore pins.
 - **Meetup requests** — send a request (with a short intro message) to someone who is available now or to an activity plan. Duplicate pending requests between the same two people for the same activity are blocked, pending requests expire after 30 minutes, and every status is handled: `pending`, `accepted`, `declined`, `cancelled`, `completed`, `expired`.
 - **Meetups** — accepting a request creates a meetup and a private chat. Participants can confirm attendance (both must confirm), cancel, or mark the meetup completed.
 - **Real-time chat** — one private chat per meetup, timestamps, read receipts, long-press to copy / report a message, and the chat becomes read-only when the meetup closes.
@@ -55,6 +56,7 @@
 | Storage | Firebase Storage (profile photos, ≤ 5 MB images) |
 | Push | Firebase Cloud Messaging + Cloud Functions (2nd gen) |
 | Location | `geolocator` — coarse coordinates only by default; precise GPS only for explicit temporary sharing |
+| Map | `flutter_map` + `latlong2` + `geolocator` — OpenStreetMap tiles (no API key/billing); approximate-area pins |
 | Local | `shared_preferences` (theme, onboarding flag, Demo Mode state) |
 | Other | `image_picker`, `url_launcher`, `intl` |
 
@@ -126,7 +128,12 @@ flutter run --dart-define-from-file=firebase.env.json
 
 No secrets or `google-services.json` are committed. If Firebase initialisation fails, Alongside shows an error screen with **Try again** and an explicit **Preview in Demo Mode instead** button — it never silently falls back.
 
-> The Firebase code paths compile and pass `flutter analyze`, but they could not be executed against a live Firebase project in the development environment (no credentials were available). Follow the setup below and verify on a device before shipping.
+> **Live project status (`smoke-connect-app`):** `.firebaserc`, `firebase.env.json` (Android) and `firebase.env.web.json` (Web) are already pointed at the `smoke-connect-app` Firebase project (`com.sath.app` Android app + Web app registered, debug SHA-1 added, Firestore `(default)` created in `asia-south1`, `firestore.rules` and `firestore.indexes.json` deployed). Two one-time **Spark (free)** console steps are still required from the project owner before real accounts can sign in:
+>
+> 1. Open **Firebase Console → Authentication → Get started** (signed in as the project owner) and enable **Email/Password** (and **Google** once you have the Web client ID below).
+> 2. Open **Firebase Console → Storage → Get started** to create the default bucket, then deploy `storage.rules` with `firebase deploy --only storage`.
+>
+> Until step 1 is done, Firebase returns `CONFIGURATION_NOT_FOUND` for every sign-up/sign-in; the app shows a clear message explaining that Authentication is not enabled yet. Cloud Functions/FCM push additionally need the Blaze plan (not enabled).
 
 ---
 
@@ -336,7 +343,7 @@ flutter analyze     # zero issues
 flutter test        # repository unit tests + widget smoke tests
 ```
 
-`test/widget_test.dart` covers Demo Mode auth, 18+ rejection, availability publish/expire, plan creation, duplicate request prevention, accept → meetup + chat creation, messages/read receipts, confirmations, blocking/reporting, account deletion, demo reset, persistence across repository instances, and two widget smoke tests (Welcome screen branding/demo accounts and Community Guidelines).
+`test/widget_test.dart` covers Demo Mode auth, 18+ rejection, availability publish/expire, approximate-location coarsening (profile + live pin), plan creation, duplicate request prevention, accept → meetup + chat creation, messages/read receipts, confirmations, blocking/reporting, account deletion, demo reset, persistence across repository instances, and widget smoke tests: Welcome screen branding/demo accounts, Community Guidelines, onboarding, the full demo walk-through (tabs, Create menu, Discover request sheet, Meetups, Profile), the Discover nearby map (live/demo pins, marker summary card, request sheet) and report-sheet validation.
 
 ---
 
@@ -359,6 +366,7 @@ lib/
   screens/
     auth/                       # splash, onboarding, welcome, login, signup, profile setup
     home/, discover/, create/   # main tabs, create plan, matches
+                                # discover/nearby_map_view.dart = OSM nearby map mode
     meetups/                    # meetups list + detail (confirm/cancel/complete, location share)
     chat/                       # real-time chat
     notifications/              # notification center
@@ -377,8 +385,10 @@ firebase.env.example.json       # template for compile-time Firebase options
 
 ## Known limitations / next steps
 
-- **Live Firebase verification:** the repository was built in an environment without Firebase project credentials, so Auth/Firestore/Storage/FCM flows, deployed rules/indexes and Cloud Functions still need an end-to-end check on a real Firebase project and device.
-- **Google Sign-In** requires `GOOGLE_WEB_CLIENT_ID`, Android SHA-1 fingerprints and the Google provider enabled in Firebase Auth. Without them the button shows a clear configuration message.
-- **FCM** token registration is best-effort; add `google-services.json` (Android) / `GoogleService-Info.plist` + APNs key (iOS) for production push.
+- **Firebase Auth / Storage still need the two one-time console clicks** described under [Firebase Mode](#firebase-mode) (project `smoke-connect-app`, Spark plan). Firestore rules/indexes are deployed; real sign-up/sign-in cannot succeed until **Authentication → Get started** is clicked, and profile photo uploads need **Storage → Get started**. This is a console permission/ownership requirement, not a code issue — the API refuses to initialize Auth/Storage for this project until the owner clicks it.
+- **Live end-to-end verification:** once those clicks are done, rebuild with `flutter build apk --release --dart-define-from-file=firebase.env.json` and verify sign-up → login → Discover (Live/Plans/Map) → request → meetup → chat on a real device. There is no Android device/emulator or billing account in the build environment.
+- **Google Sign-In** requires `GOOGLE_WEB_CLIENT_ID` (empty until the Google provider is enabled in Firebase Auth and the Web OAuth client is copied), Android SHA-1 fingerprints (debug SHA-1 for `com.sath.app` is already registered) and the Google provider enabled in Firebase Auth. Without them the button shows a clear configuration message.
+- **Cloud Functions / FCM push** are not deployed because they require the Blaze (pay-as-you-go) plan; in-app notifications still work without Functions. FCM token registration is best-effort; add `google-services.json` (Android) / `GoogleService-Info.plist` + APNs key (iOS) for production push.
+- **Map tiles:** the nearby map uses the public OpenStreetMap tile server (`tile.openstreetmap.org`) with a `com.sath.app` user agent and on-map attribution. It is fine for development, demos and light production use under the [OSM Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/); for high traffic, switch `urlTemplate` in `lib/screens/discover/nearby_map_view.dart` to a commercial tile provider or your own tile server. OSM public tiles are not intended for heavy apps.
 - **AdMob** is prepared but intentionally disabled.
 - The GitHub repository name/remote still points to the original repository URL; renaming the remote repository requires GitHub account access (`gh` CLI or the GitHub web UI).

@@ -15,8 +15,9 @@ import '../../widgets/common.dart';
 import '../../widgets/notification_bell.dart';
 import '../../widgets/sath_cards.dart';
 import '../../widgets/sheets/request_sheet.dart';
+import 'nearby_map_view.dart';
 
-enum _DiscoverMode { available, plans }
+enum _DiscoverMode { available, plans, map }
 
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key, required this.user});
@@ -153,9 +154,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     onChanged: (_) => setState(() {}),
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: _mode == _DiscoverMode.available
-                          ? 'Search people, activities or areas'
-                          : 'Search plans, activities or areas',
+                      hintText: switch (_mode) {
+                        _DiscoverMode.available =>
+                          'Search people, activities or areas',
+                        _DiscoverMode.plans =>
+                          'Search plans, activities or areas',
+                        _DiscoverMode.map =>
+                          'Search map pins by name, activity or area',
+                      },
                       prefixIcon: const Icon(Icons.search_rounded, size: 20),
                       suffixIcon: _searchController.text.isEmpty
                           ? null
@@ -211,22 +217,31 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             ),
             const SizedBox(height: 10),
             Expanded(
-              child: _mode == _DiscoverMode.available
-                  ? _AvailableList(
-                      user: widget.user,
-                      repo: repo,
-                      query: _query,
-                      matchesActivity: _matchesActivity,
-                      onRequest: _requestAvailability,
-                    )
-                  : _PlansList(
-                      user: widget.user,
-                      repo: repo,
-                      query: _query,
-                      matchesActivity: _matchesActivity,
-                      onRequest: _requestPost,
-                      onCancel: _cancelPost,
-                    ),
+              child: switch (_mode) {
+                _DiscoverMode.available => _AvailableList(
+                  user: widget.user,
+                  repo: repo,
+                  query: _query,
+                  matchesActivity: _matchesActivity,
+                  onRequest: _requestAvailability,
+                ),
+                _DiscoverMode.plans => _PlansList(
+                  user: widget.user,
+                  repo: repo,
+                  query: _query,
+                  matchesActivity: _matchesActivity,
+                  onRequest: _requestPost,
+                  onCancel: _cancelPost,
+                ),
+                _DiscoverMode.map => NearbyMapView(
+                  user: widget.user,
+                  repo: repo,
+                  query: _query,
+                  matchesActivity: _matchesActivity,
+                  onRequestPerson: _requestAvailability,
+                  onRequestPost: _requestPost,
+                ),
+              },
             ),
           ],
         ),
@@ -252,7 +267,7 @@ class _ModeSwitch extends StatelessWidget {
       child: Row(
         children: [
           _ModeButton(
-            label: 'Available Now',
+            label: 'Live Now',
             icon: Icons.bolt_rounded,
             selected: mode == _DiscoverMode.available,
             onTap: () => onChanged(_DiscoverMode.available),
@@ -262,6 +277,12 @@ class _ModeSwitch extends StatelessWidget {
             icon: Icons.event_note_rounded,
             selected: mode == _DiscoverMode.plans,
             onTap: () => onChanged(_DiscoverMode.plans),
+          ),
+          _ModeButton(
+            label: 'Map',
+            icon: Icons.map_outlined,
+            selected: mode == _DiscoverMode.map,
+            onTap: () => onChanged(_DiscoverMode.map),
           ),
         ],
       ),

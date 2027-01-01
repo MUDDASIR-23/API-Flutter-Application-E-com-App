@@ -194,6 +194,11 @@ class FirebaseRepository implements SathRepository {
         return 'This sign-in method isn\'t enabled in Firebase Authentication yet.';
       case 'account-exists-with-different-credential':
         return 'An account already exists with this email using a different sign-in method.';
+      case 'configuration-not-found':
+        return 'Firebase Authentication is not enabled for this project yet. Open Firebase Console → Authentication → Get started, then try again.';
+      case 'api-key-not-valid':
+      case 'invalid-api-key':
+        return 'This build\'s Firebase API key isn\'t valid for the project. Rebuild with the correct Firebase configuration.';
       default:
         return 'Authentication failed. Please try again.';
     }
@@ -577,6 +582,41 @@ class FirebaseRepository implements SathRepository {
       _throwFriendly(
         error,
         fallback: 'Could not update your profile. Please try again.',
+      );
+    }
+  }
+
+  @override
+  Future<void> updateApproximateLocation({
+    required double lat,
+    required double lng,
+  }) async {
+    final uid = currentUid;
+    if (uid == null) throw const SathException('Please sign in to continue.');
+    final coarseLat = LocationUtils.coarsen(lat);
+    final coarseLng = LocationUtils.coarsen(lng);
+    final geohash = LocationUtils.geohash(coarseLat, coarseLng);
+    try {
+      await _users.doc(uid).update({
+        'lat': coarseLat,
+        'lng': coarseLng,
+        'geohash': geohash,
+        'updatedAt': DateTime.now(),
+      });
+      // Keep a live "Available Now" pin in step with the new approximate area.
+      try {
+        await _availability.doc(uid).update({
+          'lat': coarseLat,
+          'lng': coarseLng,
+          'geohash': geohash,
+        });
+      } catch (_) {
+        // No availability document yet — nothing to move.
+      }
+    } catch (error) {
+      _throwFriendly(
+        error,
+        fallback: 'Could not update your approximate area. Please try again.',
       );
     }
   }

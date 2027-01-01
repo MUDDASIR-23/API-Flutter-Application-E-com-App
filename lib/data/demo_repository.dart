@@ -640,6 +640,51 @@ class DemoRepository implements SathRepository {
   }
 
   @override
+  Future<void> updateApproximateLocation({
+    required double lat,
+    required double lng,
+  }) async {
+    final uid = _requireUid();
+    final user = _state.users[uid];
+    if (user == null) throw const SathException('Profile not found.');
+    final coarseLat = LocationUtils.coarsen(lat);
+    final coarseLng = LocationUtils.coarsen(lng);
+    final geohash = LocationUtils.geohash(coarseLat, coarseLng);
+    _state.users[uid] = user.copyWith(
+      lat: coarseLat,
+      lng: coarseLng,
+      geohash: geohash,
+      updatedAt: DateTime.now(),
+      isDemo: true,
+    );
+    final current = _state.availability[uid];
+    if (current != null) {
+      _state.availability[uid] = Availability(
+        uid: uid,
+        name: current.name,
+        age: current.age,
+        photoUrl: current.photoUrl,
+        bio: current.bio,
+        city: current.city,
+        areaName: current.areaName,
+        activityId: current.activityId,
+        durationMinutes: current.durationMinutes,
+        activityIds: current.activityIds,
+        languages: current.languages,
+        gender: current.gender,
+        lat: coarseLat,
+        lng: coarseLng,
+        geohash: geohash,
+        active: current.active,
+        createdAt: current.createdAt,
+        expiresAt: current.expiresAt,
+        isDemo: true,
+      );
+    }
+    await _commit();
+  }
+
+  @override
   Future<void> deleteAccount({String? password}) async {
     final uid = _requireUid();
     final affectedMeetups = _state.meetups.values

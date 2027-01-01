@@ -177,6 +177,20 @@ void main() {
         isTrue,
       );
     });
+
+    test('coarsens approximate location and moves the live pin', () async {
+      final repo = await _signedInAsAhmed();
+      await repo.publishAvailability(_availabilityDraft(30));
+
+      await repo.updateApproximateLocation(lat: 24.86123, lng: 67.01087);
+
+      final profile = await repo.fetchProfile('demo_ahmed');
+      expect(profile!.lat, 24.86);
+      expect(profile.lng, 67.01);
+      final availability = await repo.watchMyAvailability('demo_ahmed').first;
+      expect(availability!.lat, 24.86);
+      expect(availability.lng, 67.01);
+    });
   });
 
   group('DemoRepository plans and requests', () {
@@ -534,6 +548,64 @@ void main() {
         reason: 'Home tab should render cleanly again',
       );
       expect(find.textContaining('local sample people only'), findsOneWidget);
+
+      // Dispose the tree so periodic timers are cancelled cleanly.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('discover map shows live demo pins and opens a request', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      SharedPreferences.setMockInitialValues({'sath_onboarding_seen': true});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = await _signedInAsAhmed(prefs);
+      await tester.pumpWidget(
+        SathApp(repository: repo, settings: AppSettings(prefs)),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byIcon(Icons.explore_outlined));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      // Switch Discover to the map mode.
+      await tester.tap(find.text('Map'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'Nearby map should render cleanly',
+      );
+      expect(find.byKey(const ValueKey('nearby-map')), findsOneWidget);
+      expect(find.text('Approx. areas · exact GPS private'), findsOneWidget);
+      expect(find.text('Demo map · sample people only'), findsOneWidget);
+      expect(find.text('7 live'), findsOneWidget);
+      expect(find.text('5 plans'), findsOneWidget);
+      expect(find.byKey(const ValueKey('map-me')), findsOneWidget);
+
+      // Tapping a seeded pin opens its summary card with a real request action.
+      final saraPin = find.byKey(const ValueKey('map-person-demo_sara'));
+      expect(saraPin, findsOneWidget);
+      await tester.tap(saraPin);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('Sara, 26'), findsOneWidget);
+      expect(find.text('Ask to join'), findsOneWidget);
+
+      await tester.tap(find.text('Ask to join'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Send a meetup request'), findsOneWidget);
+      await tester.tap(find.text('Send request'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Send a meetup request'), findsNothing);
 
       // Dispose the tree so periodic timers are cancelled cleanly.
       await tester.pumpWidget(const SizedBox.shrink());
